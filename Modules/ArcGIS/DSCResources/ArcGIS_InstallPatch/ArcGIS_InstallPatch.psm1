@@ -20,6 +20,13 @@ Import-Module -Name (Join-Path -Path $modulePath `
         Path to Installer for patches for the Component - Can be a Physical Location or Network Share Address.
     .PARAMETER PatchInstallOrder
         Array of Patch Installer file names to specify the Installation order of Patch and the patches to install
+    .PARAMETER SecurityPatchLatestOnly
+        (Geodata) When true, only the newest cumulative security patch (ArcGIS-<ver>-<prod>-SEC<yyyy>U<n>-Patch[<rev>].msp)
+        is tested/downloaded/installed. Older SEC patches are ignored. All other patches are handled as before.
+    .PARAMETER ExcludePatchCodes
+        (Geodata) Patch codes or file names to skip. Each entry is matched (-like, case-insensitive) against
+        the code segment AND the whole file name: "UN" skips ArcGIS-115-S-UN-Patch2.msp,
+        "ArcGIS-115-S-PRRH-Patch1.msp" skips exactly that file, "ArcGIS-115-S-PRRH-Patch[1-3].msp" skips 1-3.
     .PARAMETER Version
         Version of the Component being Installed.
 #>
@@ -45,6 +52,14 @@ function Get-TargetResource
         [parameter(Mandatory = $false)]
 		[System.Array]
 		$PatchInstallOrder,
+
+        [parameter(Mandatory = $false)]
+		[System.Boolean]
+		$SecurityPatchLatestOnly = $False,
+
+        [parameter(Mandatory = $false)]
+		[System.Array]
+		$ExcludePatchCodes,
 
 		[parameter(Mandatory = $true)]
 		[System.String]
@@ -83,6 +98,14 @@ function Set-TargetResource
 		[System.Array]
 		$PatchInstallOrder,
 
+        [parameter(Mandatory = $false)]
+		[System.Boolean]
+		$SecurityPatchLatestOnly = $False,
+
+        [parameter(Mandatory = $false)]
+		[System.Array]
+		$ExcludePatchCodes,
+
 		[parameter(Mandatory = $true)]
 		[System.String]
         $Version,
@@ -103,6 +126,7 @@ function Set-TargetResource
                 New-Item $PatchesDir -ItemType directory
             }	
             $PatchManifest = Get-PatchManifestFromESRIDownloads -ProductName $Name -Version $Version
+            $PatchManifest = Select-ArcGISPatchManifest -PatchManifest $PatchManifest -Version $Version -PatchInstallOrder $PatchInstallOrder -SecurityPatchLatestOnly $SecurityPatchLatestOnly -ExcludePatchCodes $ExcludePatchCodes -Verbose
             if($PatchInstallOrder.Count -eq 0) {
                 foreach($Patch in $PatchManifest.GetEnumerator()){
                     Invoke-TestDownloadInstallPatch -Patch $Patch.Value -PatchesDir $PatchesDir -Verbose 
@@ -117,6 +141,10 @@ function Set-TargetResource
         }else{
             if($PatchInstallOrder.Length -eq 0){
                 $PatchInstallOrder = ( Get-ChildItem $PatchesDir | Sort-Object { $_.CreationTime } ).FullName
+                if($SecurityPatchLatestOnly -or $ExcludePatchCodes.Count -gt 0){
+                    $KeptPatchNames = Select-ArcGISPatchFileNames -FileNames @($PatchInstallOrder | ForEach-Object { Split-Path $_ -Leaf }) -Version $Version -SecurityPatchLatestOnly $SecurityPatchLatestOnly -ExcludePatchCodes $ExcludePatchCodes -Verbose
+                    $PatchInstallOrder = @($PatchInstallOrder | Where-Object { $KeptPatchNames -icontains (Split-Path $_ -Leaf) })
+                }
             }
 
             foreach($Patch in $PatchInstallOrder) {
@@ -197,6 +225,14 @@ function Test-TargetResource
 		[System.Array]
 		$PatchInstallOrder,
 
+        [parameter(Mandatory = $false)]
+		[System.Boolean]
+		$SecurityPatchLatestOnly = $False,
+
+        [parameter(Mandatory = $false)]
+		[System.Array]
+		$ExcludePatchCodes,
+
 		[parameter(Mandatory = $true)]
 		[System.String]
         $Version,
@@ -238,6 +274,7 @@ function Test-TargetResource
     if($result){
         if($DownloadPatches){
             $PatchManifest = Get-PatchManifestFromESRIDownloads -ProductName $Name -Version $Version
+            $PatchManifest = Select-ArcGISPatchManifest -PatchManifest $PatchManifest -Version $Version -PatchInstallOrder $PatchInstallOrder -SecurityPatchLatestOnly $SecurityPatchLatestOnly -ExcludePatchCodes $ExcludePatchCodes -Verbose
             if($PatchInstallOrder.Count -eq 0) {
                 foreach($Patch in $PatchManifest.GetEnumerator()){
                     $QFEId = $Patch.Value.QFE_ID
@@ -267,6 +304,10 @@ function Test-TargetResource
         }else{
             if($PatchInstallOrder.Length -eq 0){
                 $PatchInstallOrder = ( Get-ChildItem $PatchesDir | Sort-Object { $_.CreationTime } ).FullName
+                if($SecurityPatchLatestOnly -or $ExcludePatchCodes.Count -gt 0){
+                    $KeptPatchNames = Select-ArcGISPatchFileNames -FileNames @($PatchInstallOrder | ForEach-Object { Split-Path $_ -Leaf }) -Version $Version -SecurityPatchLatestOnly $SecurityPatchLatestOnly -ExcludePatchCodes $ExcludePatchCodes -Verbose
+                    $PatchInstallOrder = @($PatchInstallOrder | Where-Object { $KeptPatchNames -icontains (Split-Path $_ -Leaf) })
+                }
             }
 
             foreach($Patch in $PatchInstallOrder) {
@@ -370,6 +411,131 @@ function Get-PatchManifestFromESRIDownloads
 		}
 	}
     return $ParsedPatchesObject
+}
+
+<#
+    Geodata: filters a list of patch file names (order is kept).
+    Esri naming (patches.json, Nov 2026):  ArcGIS-<ver>-<prod>-<code>-Patch[<n>][<rev>].msp
+        ArcGIS-115-PFA-SEC2026U4-PatchB.msp   code SEC2026U4, revision B
+        ArcGIS-115-S-SEC2026U4-Patch.msp      code SEC2026U4
+        ArcGIS-115-S-UN-Patch2.msp            code UN
+    Rules
+      - Files of the form ArcGIS-<other version>-... are dropped (guards against the URL Contains("115") match).
+      - Code or file name in ExcludePatchCodes (case-insensitive, -like) -> dropped.
+      - SecurityPatchLatestOnly: SEC<yyyy>U<n>[rev] -> only the highest year/update/revision per product is kept.
+        The revision letter may follow U<n> (SEC2026U4B) or Patch (PatchB).
+      - Everything else, including files that do not follow the ArcGIS-<ver>- pattern (GeoEvent, WFM, ...), is kept.
+#>
+function Select-ArcGISPatchFileNames
+{
+    [CmdletBinding()]
+    [OutputType([System.String[]])]
+    param
+    (
+        [System.String[]]
+        $FileNames,
+
+        [parameter(Mandatory = $true)]
+        [System.String]
+        $Version,
+
+        [System.Boolean]
+        $SecurityPatchLatestOnly = $False,
+
+        [System.Array]
+        $ExcludePatchCodes
+    )
+
+    $MinifiedVersion = $Version.Replace(".","")
+    $FileRegex = "^ArcGIS-(?<ver>\d+)-(?<prod>[A-Za-z]+)-(?<code>[^-]+)-Patch\w*?(?<rev>[A-Za-z]?)\.msp$"
+    $SecRegex  = "^SEC(?<year>\d{4})U(?<upd>\d+)(?<rev>[A-Za-z]?)$"
+
+    # 1. Newest security patch per product
+    $LatestSec = @{}
+    if($SecurityPatchLatestOnly){
+        foreach($FileName in $FileNames){
+            if($FileName -imatch $FileRegex -and $Matches['ver'] -eq $MinifiedVersion){
+                $Product = $Matches['prod'].ToUpper()
+                $FileRev = $Matches['rev']
+                $Code    = $Matches['code']
+                if($Code -imatch $SecRegex){
+                    $Key = '{0:D4}{1:D3}{2}' -f [int]$Matches['year'], [int]$Matches['upd'], "$($Matches['rev'])$FileRev".ToUpper()
+                    if(-not $LatestSec.ContainsKey($Product) -or [string]::CompareOrdinal($Key, $LatestSec[$Product].Key) -gt 0){
+                        $LatestSec[$Product] = @{ Key = $Key; FileName = $FileName }
+                    }
+                }
+            }
+        }
+        foreach($Entry in $LatestSec.GetEnumerator()){
+            Write-Verbose "Latest security patch for $($Entry.Key) $($Version): $($Entry.Value.FileName)"
+        }
+    }
+
+    # 2. Filter, keep original order
+    $Kept = @()
+    foreach($FileName in $FileNames){
+        if($FileName -inotmatch $FileRegex){
+            $Kept += $FileName      # unknown naming - leave to module default behaviour
+            continue
+        }
+        $FileVersion = $Matches['ver']
+        $Product     = $Matches['prod'].ToUpper()
+        $Code        = $Matches['code']
+
+        if($FileVersion -ne $MinifiedVersion){
+            Write-Verbose "Skipping $FileName - not for version $Version"
+            continue
+        }
+        if(@($ExcludePatchCodes | Where-Object { $Code -ilike $_ -or $FileName -ilike $_ }).Count -gt 0){
+            Write-Verbose "Skipping $FileName - excluded (code '$Code' or file name in ExcludePatchCodes)"
+            continue
+        }
+        if($SecurityPatchLatestOnly -and $Code -imatch $SecRegex -and $LatestSec[$Product].FileName -ine $FileName){
+            Write-Verbose "Skipping $FileName - superseded by $($LatestSec[$Product].FileName)"
+            continue
+        }
+        $Kept += $FileName
+    }
+    return [System.String[]]$Kept
+}
+
+<#
+    Geodata: applies Select-ArcGISPatchFileNames to the ordered manifest from Get-PatchManifestFromESRIDownloads.
+    Not applied when PatchInstallOrder is set (explicit list always wins) or when no filter is configured.
+#>
+function Select-ArcGISPatchManifest
+{
+    [CmdletBinding()]
+    param
+    (
+        $PatchManifest,
+
+        [System.String]
+        $Version,
+
+        [System.Array]
+        $PatchInstallOrder,
+
+        [System.Boolean]
+        $SecurityPatchLatestOnly = $False,
+
+        [System.Array]
+        $ExcludePatchCodes
+    )
+
+    if($PatchInstallOrder.Count -gt 0 -or (-not $SecurityPatchLatestOnly -and $ExcludePatchCodes.Count -eq 0)){
+        return $PatchManifest
+    }
+
+    $KeptNames = Select-ArcGISPatchFileNames -FileNames @($PatchManifest.Values | ForEach-Object { $_.FileName }) -Version $Version -SecurityPatchLatestOnly $SecurityPatchLatestOnly -ExcludePatchCodes $ExcludePatchCodes
+
+    $Filtered = [ordered]@{}
+    foreach($Entry in $PatchManifest.GetEnumerator()){
+        if($KeptNames -icontains $Entry.Value.FileName){
+            $Filtered[$Entry.Key] = $Entry.Value
+        }
+    }
+    return $Filtered
 }
 
 #TODO - Logic is flawed. doesn't cover all products, use product name, patch name and version. Needs optimizations
