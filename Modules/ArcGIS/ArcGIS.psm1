@@ -3228,6 +3228,8 @@ function Invoke-PortalUpgradeScript {
         InstallerIsSelfExtracting = if($PortalConfig.ConfigData.Portal.Installer.ContainsKey("IsSelfExtracting")){ $PortalConfig.ConfigData.Portal.Installer.IsSelfExtracting }else{ $True }
         PatchesDir = $PortalConfig.ConfigData.Portal.Installer.PatchesDir
         PatchInstallOrder = $PortalConfig.ConfigData.Portal.Installer.PatchInstallOrder
+        SecurityPatchLatestOnly = if($PortalConfig.ConfigData.Portal.Installer.PatchFilter){ [bool]$PortalConfig.ConfigData.Portal.Installer.PatchFilter.SecurityLatestOnly }elseif($PortalConfig.ConfigData.PatchFilter){ [bool]$PortalConfig.ConfigData.PatchFilter.SecurityLatestOnly }else{ $False }
+        ExcludePatchCodes = if($PortalConfig.ConfigData.Portal.Installer.PatchFilter){ $PortalConfig.ConfigData.Portal.Installer.PatchFilter.Exclude }elseif($PortalConfig.ConfigData.PatchFilter){ $PortalConfig.ConfigData.PatchFilter.Exclude }else{ $null }
         ServiceAccount = $PortalServiceAccountCredential
         IsServiceAccountDomainAccount = $PortalServiceAccountIsDomainAccount
         IsServiceAccountMSA = $PortalServiceAccountIsMSA
@@ -3303,6 +3305,8 @@ function Invoke-PortalUpgradeScript {
             InstallerIsSelfExtracting = if($PortalConfig.ConfigData.WebAdaptor.Installer.ContainsKey("IsSelfExtracting")){ $PortalConfig.ConfigData.WebAdaptor.Installer.IsSelfExtracting }else{ $True }
             PatchesDir = $PortalConfig.ConfigData.WebAdaptor.Installer.PatchesDir
             PatchInstallOrder = $PortalConfig.ConfigData.WebAdaptor.Installer.PatchInstallOrder
+            SecurityPatchLatestOnly = if($PortalConfig.ConfigData.WebAdaptor.Installer.PatchFilter){ [bool]$PortalConfig.ConfigData.WebAdaptor.Installer.PatchFilter.SecurityLatestOnly }elseif($PortalConfig.ConfigData.PatchFilter){ [bool]$PortalConfig.ConfigData.PatchFilter.SecurityLatestOnly }else{ $False }
+            ExcludePatchCodes = if($PortalConfig.ConfigData.WebAdaptor.Installer.PatchFilter){ $PortalConfig.ConfigData.WebAdaptor.Installer.PatchFilter.Exclude }elseif($PortalConfig.ConfigData.PatchFilter){ $PortalConfig.ConfigData.PatchFilter.Exclude }else{ $null }
             ComponentHostName = $PrimaryNodeToAdd.NodeName
             SiteAdministratorCredential = $PortalSiteAdministratorCredential
             WebSiteId = if($PortalConfig.ConfigData.WebAdaptor.WebSiteId){ $PortalConfig.ConfigData.WebAdaptor.WebSiteId }else{ 1 }
@@ -3472,6 +3476,8 @@ function Invoke-ServerUpgradeScript {
                 InstallerIsSelfExtracting = if($cf.ConfigData.Server.Installer.ContainsKey("IsSelfExtracting")){ $cf.ConfigData.Server.Installer.IsSelfExtracting }else{ $True }
                 PatchesDir = $cf.ConfigData.Server.Installer.PatchesDir
                 PatchInstallOrder = $cf.ConfigData.Server.Installer.PatchInstallOrder
+                SecurityPatchLatestOnly = if($cf.ConfigData.Server.Installer.PatchFilter){ [bool]$cf.ConfigData.Server.Installer.PatchFilter.SecurityLatestOnly }elseif($cf.ConfigData.PatchFilter){ [bool]$cf.ConfigData.PatchFilter.SecurityLatestOnly }else{ $False }
+                ExcludePatchCodes = if($cf.ConfigData.Server.Installer.PatchFilter){ $cf.ConfigData.Server.Installer.PatchFilter.Exclude }elseif($cf.ConfigData.PatchFilter){ $cf.ConfigData.PatchFilter.Exclude }else{ $null }
                 InstallDir = $cf.ConfigData.Server.Installer.InstallDir
                 IsMultiMachineServerSite = $IsMultiMachineServerSite
                 EnableMSILogging = $EnableMSILogging
@@ -3509,6 +3515,8 @@ function Invoke-ServerUpgradeScript {
                 
                 $ServerUpgradeArgs.Add("GeoEventServerPatchesDir",$cf.ConfigData.GeoEventServer.Installer.PatchesDir)
                 $ServerUpgradeArgs.Add("GeoEventServerPatchInstallOrder",$cf.ConfigData.GeoEventServer.Installer.PatchInstallOrder)
+                $ServerUpgradeArgs.Add("GeoEventServerSecurityPatchLatestOnly", $(if($cf.ConfigData.GeoEventServer.Installer.PatchFilter){ [bool]$cf.ConfigData.GeoEventServer.Installer.PatchFilter.SecurityLatestOnly }elseif($cf.ConfigData.PatchFilter){ [bool]$cf.ConfigData.PatchFilter.SecurityLatestOnly }else{ $False }))
+                $ServerUpgradeArgs.Add("GeoEventServerExcludePatchCodes", $(if($cf.ConfigData.GeoEventServer.Installer.PatchFilter){ $cf.ConfigData.GeoEventServer.Installer.PatchFilter.Exclude }elseif($cf.ConfigData.PatchFilter){ $cf.ConfigData.PatchFilter.Exclude }else{ $null }))
                 if($cf.ConfigData.Version.StartsWith("11.") -and $cf.ConfigData.GeoEventServer.UserBackupConfigFiles){
                     $ServerUpgradeArgs.Add("GeoEventUserBackupConfigFiles", $True)
                 }
@@ -3521,6 +3529,8 @@ function Invoke-ServerUpgradeScript {
                 }
                 $ServerUpgradeArgs.Add("WorkflowManagerServerPatchesDir",$cf.ConfigData.WorkflowManagerServer.Installer.PatchesDir)
                 $ServerUpgradeArgs.Add("WorkflowManagerServerPatchInstallOrder",$cf.ConfigData.WorkflowManagerServer.Installer.PatchInstallOrder)
+                $ServerUpgradeArgs.Add("WorkflowManagerServerSecurityPatchLatestOnly", $(if($cf.ConfigData.WorkflowManagerServer.Installer.PatchFilter){ [bool]$cf.ConfigData.WorkflowManagerServer.Installer.PatchFilter.SecurityLatestOnly }elseif($cf.ConfigData.PatchFilter){ [bool]$cf.ConfigData.PatchFilter.SecurityLatestOnly }else{ $False }))
+                $ServerUpgradeArgs.Add("WorkflowManagerServerExcludePatchCodes", $(if($cf.ConfigData.WorkflowManagerServer.Installer.PatchFilter){ $cf.ConfigData.WorkflowManagerServer.Installer.PatchFilter.Exclude }elseif($cf.ConfigData.PatchFilter){ $cf.ConfigData.PatchFilter.Exclude }else{ $null }))
             }
             
             $JobFlag = Invoke-DSCJob -ConfigurationName "ServerUpgrade" -ConfigurationFolderPath "Configurations-OnPrem\Upgrades" -Arguments $ServerUpgradeArgs -Credential $Credential -UseWinRMSSL $UseWinRMSSL -DebugMode $DebugMode
@@ -3588,6 +3598,8 @@ function Invoke-ServerUpgradeScript {
             InstallerIsSelfExtracting = if($cf.ConfigData.WebAdaptor.Installer.ContainsKey("IsSelfExtracting")){ $cf.ConfigData.WebAdaptor.Installer.IsSelfExtracting }else{ $True }
             PatchesDir = $cf.ConfigData.WebAdaptor.Installer.PatchesDir
             PatchInstallOrder = $cf.ConfigData.WebAdaptor.Installer.PatchInstallOrder
+            SecurityPatchLatestOnly = if($cf.ConfigData.WebAdaptor.Installer.PatchFilter){ [bool]$cf.ConfigData.WebAdaptor.Installer.PatchFilter.SecurityLatestOnly }elseif($cf.ConfigData.PatchFilter){ [bool]$cf.ConfigData.PatchFilter.SecurityLatestOnly }else{ $False }
+            ExcludePatchCodes = if($cf.ConfigData.WebAdaptor.Installer.PatchFilter){ $cf.ConfigData.WebAdaptor.Installer.PatchFilter.Exclude }elseif($cf.ConfigData.PatchFilter){ $cf.ConfigData.PatchFilter.Exclude }else{ $null }
             ComponentHostName = $cfPrimaryServerMachine
             SiteAdministratorCredential = $cfSiteAdministratorCredential
             WebSiteId = if($cf.ConfigData.WebAdaptor.WebSiteId){ $cf.ConfigData.WebAdaptor.WebSiteId }else{ 1 }
@@ -3784,6 +3796,8 @@ function Invoke-DataStoreUpgradeScript {
                 InstallerIsSelfExtracting = if($DSConfig.ConfigData.DataStore.Installer.ContainsKey("IsSelfExtracting")){ $DSConfig.ConfigData.DataStore.Installer.IsSelfExtracting }else{ $True }
                 PatchesDir = $DSConfig.ConfigData.DataStore.Installer.PatchesDir
                 PatchInstallOrder = $DSConfig.ConfigData.DataStore.Installer.PatchInstallOrder
+                SecurityPatchLatestOnly = if($DSConfig.ConfigData.DataStore.Installer.PatchFilter){ [bool]$DSConfig.ConfigData.DataStore.Installer.PatchFilter.SecurityLatestOnly }elseif($DSConfig.ConfigData.PatchFilter){ [bool]$DSConfig.ConfigData.PatchFilter.SecurityLatestOnly }else{ $False }
+                ExcludePatchCodes = if($DSConfig.ConfigData.DataStore.Installer.PatchFilter){ $DSConfig.ConfigData.DataStore.Installer.PatchFilter.Exclude }elseif($DSConfig.ConfigData.PatchFilter){ $DSConfig.ConfigData.PatchFilter.Exclude }else{ $null }
                 InstallDir = $DSConfig.ConfigData.DataStore.Installer.InstallDir
                 EnableMSILogging = $EnableMSILoggingMode
                 DownloadPatches = if($DSConfig.ConfigData.DownloadPatches){ $DSConfig.ConfigData.DownloadPatches }else{ $False }

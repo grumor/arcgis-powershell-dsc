@@ -24,6 +24,12 @@
         [System.Array]
         $PatchInstallOrder,
 
+        [System.Boolean]
+        $SecurityPatchLatestOnly = $False,
+
+        [System.Array]
+        $ExcludePatchCodes,
+
         [parameter(Mandatory = $false)]        
         [System.String]
         $WebStylesInstallerPath,
@@ -145,6 +151,8 @@
                 DownloadPatches = $DownloadPatches
                 PatchesDir = $PatchesDir
                 PatchInstallOrder = $PatchInstallOrder
+                SecurityPatchLatestOnly = $SecurityPatchLatestOnly
+                ExcludePatchCodes = $ExcludePatchCodes
                 Ensure = "Present"
             }
             $Depends += "[ArcGIS_InstallPatch]PortalInstallPatch"

@@ -30,6 +30,12 @@
 
         [System.Array]
         $PatchInstallOrder,
+
+        [System.Boolean]
+        $SecurityPatchLatestOnly = $False,
+
+        [System.Array]
+        $ExcludePatchCodes,
         
         [System.String]
         $InstallDir,
@@ -48,6 +54,12 @@
         $GeoEventServerPatchInstallOrder,
 
         [System.Boolean]
+        $GeoEventServerSecurityPatchLatestOnly = $False,
+
+        [System.Array]
+        $GeoEventServerExcludePatchCodes,
+
+        [System.Boolean]
         $GeoEventUserBackupConfigFiles,
 
         [System.String]
@@ -62,6 +74,12 @@
 
         [System.Array]
         $WorkflowManagerServerPatchInstallOrder,
+
+        [System.Boolean]
+        $WorkflowManagerServerSecurityPatchLatestOnly = $False,
+
+        [System.Array]
+        $WorkflowManagerServerExcludePatchCodes,
 
         [System.String]
         $NotebookServerSamplesDataPath,
@@ -223,6 +241,8 @@
                 DownloadPatches = $DownloadPatches
                 PatchesDir = $PatchesDir
                 PatchInstallOrder = $PatchInstallOrder
+                SecurityPatchLatestOnly = $SecurityPatchLatestOnly
+                ExcludePatchCodes = $ExcludePatchCodes
                 Ensure = "Present"
                 DependsOn = $Depends
             }
@@ -350,6 +370,8 @@
                     DownloadPatches = $DownloadPatches
                     PatchesDir = $WorkflowManagerServerPatchesDir
                     PatchInstallOrder = $WorkflowManagerServerPatchInstallOrder
+                    SecurityPatchLatestOnly = $WorkflowManagerServerSecurityPatchLatestOnly
+                    ExcludePatchCodes = $WorkflowManagerServerExcludePatchCodes
                     Ensure = "Present"
                     DependsOn = $Depends
                 }
@@ -424,6 +446,8 @@
                     DownloadPatches = $DownloadPatches
                     PatchesDir = $GeoEventServerPatchesDir
                     PatchInstallOrder = $GeoEventServerPatchInstallOrder
+                    SecurityPatchLatestOnly = $GeoEventServerSecurityPatchLatestOnly
+                    ExcludePatchCodes = $GeoEventServerExcludePatchCodes
                     Ensure = "Present"
                     DependsOn = $Depends
                 }
