@@ -156,6 +156,8 @@
                     DownloadPatches = if($ConfigurationData.ConfigData.DownloadPatches){ $ConfigurationData.ConfigData.DownloadPatches }else{ $False }
                     PatchesDir = $ConfigurationData.ConfigData.Server.Installer.PatchesDir
                     PatchInstallOrder = $ConfigurationData.ConfigData.Server.Installer.PatchInstallOrder
+                    SecurityPatchLatestOnly = if($ConfigurationData.ConfigData.Server.Installer.PatchFilter){ [bool]$ConfigurationData.ConfigData.Server.Installer.PatchFilter.SecurityLatestOnly }elseif($ConfigurationData.ConfigData.PatchFilter){ [bool]$ConfigurationData.ConfigData.PatchFilter.SecurityLatestOnly }else{ $False }
+                    ExcludePatchCodes = if($ConfigurationData.ConfigData.Server.Installer.PatchFilter){ $ConfigurationData.ConfigData.Server.Installer.PatchFilter.Exclude }elseif($ConfigurationData.ConfigData.PatchFilter){ $ConfigurationData.ConfigData.PatchFilter.Exclude }else{ $null }
                     Ensure = "Present"
                     DependsOn = $ServerDependsOn
                 }
@@ -207,6 +209,8 @@
                         DownloadPatches = if($ConfigurationData.ConfigData.DownloadPatches){ $ConfigurationData.ConfigData.DownloadPatches }else{ $False }
                         PatchesDir = $ConfigurationData.ConfigData.WorkflowManagerServer.Installer.PatchesDir
                         PatchInstallOrder = $ConfigurationData.ConfigData.WorkflowManagerServer.Installer.PatchInstallOrder
+                        SecurityPatchLatestOnly = if($ConfigurationData.ConfigData.WorkflowManagerServer.Installer.PatchFilter){ [bool]$ConfigurationData.ConfigData.WorkflowManagerServer.Installer.PatchFilter.SecurityLatestOnly }elseif($ConfigurationData.ConfigData.PatchFilter){ [bool]$ConfigurationData.ConfigData.PatchFilter.SecurityLatestOnly }else{ $False }
+                        ExcludePatchCodes = if($ConfigurationData.ConfigData.WorkflowManagerServer.Installer.PatchFilter){ $ConfigurationData.ConfigData.WorkflowManagerServer.Installer.PatchFilter.Exclude }elseif($ConfigurationData.ConfigData.PatchFilter){ $ConfigurationData.ConfigData.PatchFilter.Exclude }else{ $null }
                         Ensure = "Present"
                         DependsOn = @('[ArcGIS_Install]WorkflowManagerServerInstall')
                     }
@@ -240,6 +244,8 @@
                         DownloadPatches = if($ConfigurationData.ConfigData.DownloadPatches){ $ConfigurationData.ConfigData.DownloadPatches }else{ $False }
                         PatchesDir = $ConfigurationData.ConfigData.GeoEventServer.Installer.PatchesDir
                         PatchInstallOrder = $ConfigurationData.ConfigData.GeoEventServer.Installer.PatchInstallOrder
+                        SecurityPatchLatestOnly = if($ConfigurationData.ConfigData.GeoEventServer.Installer.PatchFilter){ [bool]$ConfigurationData.ConfigData.GeoEventServer.Installer.PatchFilter.SecurityLatestOnly }elseif($ConfigurationData.ConfigData.PatchFilter){ [bool]$ConfigurationData.ConfigData.PatchFilter.SecurityLatestOnly }else{ $False }
+                        ExcludePatchCodes = if($ConfigurationData.ConfigData.GeoEventServer.Installer.PatchFilter){ $ConfigurationData.ConfigData.GeoEventServer.Installer.PatchFilter.Exclude }elseif($ConfigurationData.ConfigData.PatchFilter){ $ConfigurationData.ConfigData.PatchFilter.Exclude }else{ $null }
                         Ensure = "Present"
                         DependsOn = @('[ArcGIS_Install]GeoEventServerInstall')
                     }
@@ -272,6 +278,8 @@
                         DownloadPatches = if($ConfigurationData.ConfigData.DownloadPatches){ $ConfigurationData.ConfigData.DownloadPatches }else{ $False }
                         PatchesDir = $ConfigurationData.ConfigData.RealityServer.Installer.PatchesDir
                         PatchInstallOrder = $ConfigurationData.ConfigData.RealityServer.Installer.PatchInstallOrder
+                        SecurityPatchLatestOnly = if($ConfigurationData.ConfigData.RealityServer.Installer.PatchFilter){ [bool]$ConfigurationData.ConfigData.RealityServer.Installer.PatchFilter.SecurityLatestOnly }elseif($ConfigurationData.ConfigData.PatchFilter){ [bool]$ConfigurationData.ConfigData.PatchFilter.SecurityLatestOnly }else{ $False }
+                        ExcludePatchCodes = if($ConfigurationData.ConfigData.RealityServer.Installer.PatchFilter){ $ConfigurationData.ConfigData.RealityServer.Installer.PatchFilter.Exclude }elseif($ConfigurationData.ConfigData.PatchFilter){ $ConfigurationData.ConfigData.PatchFilter.Exclude }else{ $null }
                         Ensure = "Present"
                         DependsOn = @('[ArcGIS_Install]RealityServerInstall')
                     }
@@ -306,6 +314,8 @@
                         DownloadPatches = if($ConfigurationData.ConfigData.DownloadPatches){ $ConfigurationData.ConfigData.DownloadPatches }else{ $False }
                         PatchesDir = $ConfigurationData.ConfigData.GeoEnrichmentServer.Installer.PatchesDir
                         PatchInstallOrder = $ConfigurationData.ConfigData.GeoEnrichmentServer.Installer.PatchInstallOrder
+                        SecurityPatchLatestOnly = if($ConfigurationData.ConfigData.GeoEnrichmentServer.Installer.PatchFilter){ [bool]$ConfigurationData.ConfigData.GeoEnrichmentServer.Installer.PatchFilter.SecurityLatestOnly }elseif($ConfigurationData.ConfigData.PatchFilter){ [bool]$ConfigurationData.ConfigData.PatchFilter.SecurityLatestOnly }else{ $False }
+                        ExcludePatchCodes = if($ConfigurationData.ConfigData.GeoEnrichmentServer.Installer.PatchFilter){ $ConfigurationData.ConfigData.GeoEnrichmentServer.Installer.PatchFilter.Exclude }elseif($ConfigurationData.ConfigData.PatchFilter){ $ConfigurationData.ConfigData.PatchFilter.Exclude }else{ $null }
                         Ensure = "Present"
                         DependsOn = @('[ArcGIS_Install]GeoEnrichmentServerInstall')
                     }
@@ -361,6 +371,8 @@
                     DownloadPatches = if($ConfigurationData.ConfigData.DownloadPatches){ $ConfigurationData.ConfigData.DownloadPatches }else{ $False }
                     PatchesDir = $ConfigurationData.ConfigData.Portal.Installer.PatchesDir
                     PatchInstallOrder = $ConfigurationData.ConfigData.Portal.Installer.PatchInstallOrder
+                    SecurityPatchLatestOnly = if($ConfigurationData.ConfigData.Portal.Installer.PatchFilter){ [bool]$ConfigurationData.ConfigData.Portal.Installer.PatchFilter.SecurityLatestOnly }elseif($ConfigurationData.ConfigData.PatchFilter){ [bool]$ConfigurationData.ConfigData.PatchFilter.SecurityLatestOnly }else{ $False }
+                    ExcludePatchCodes = if($ConfigurationData.ConfigData.Portal.Installer.PatchFilter){ $ConfigurationData.ConfigData.Portal.Installer.PatchFilter.Exclude }elseif($ConfigurationData.ConfigData.PatchFilter){ $ConfigurationData.ConfigData.PatchFilter.Exclude }else{ $null }
                     Ensure = "Present"
                     DependsOn = $PortalDependsOn
                 }
@@ -405,6 +417,8 @@
                     DownloadPatches = if($ConfigurationData.ConfigData.DownloadPatches){ $ConfigurationData.ConfigData.DownloadPatches }else{ $False }
                     PatchesDir = $ConfigurationData.ConfigData.DataStore.Installer.PatchesDir
                     PatchInstallOrder = $ConfigurationData.ConfigData.DataStore.Installer.PatchInstallOrder
+                    SecurityPatchLatestOnly = if($ConfigurationData.ConfigData.DataStore.Installer.PatchFilter){ [bool]$ConfigurationData.ConfigData.DataStore.Installer.PatchFilter.SecurityLatestOnly }elseif($ConfigurationData.ConfigData.PatchFilter){ [bool]$ConfigurationData.ConfigData.PatchFilter.SecurityLatestOnly }else{ $False }
+                    ExcludePatchCodes = if($ConfigurationData.ConfigData.DataStore.Installer.PatchFilter){ $ConfigurationData.ConfigData.DataStore.Installer.PatchFilter.Exclude }elseif($ConfigurationData.ConfigData.PatchFilter){ $ConfigurationData.ConfigData.PatchFilter.Exclude }else{ $null }
                     Ensure = "Present"
                     DependsOn = @("[ArcGIS_Install]DataStoreInstall")
                 }
@@ -480,6 +494,8 @@
                         DownloadPatches = if($ConfigurationData.ConfigData.DownloadPatches){ $ConfigurationData.ConfigData.DownloadPatches }else{ $False }
                         PatchesDir = $ConfigurationData.ConfigData.WebAdaptor.Installer.PatchesDir
                         PatchInstallOrder = $ConfigurationData.ConfigData.WebAdaptor.Installer.PatchInstallOrder
+                        SecurityPatchLatestOnly = if($ConfigurationData.ConfigData.WebAdaptor.Installer.PatchFilter){ [bool]$ConfigurationData.ConfigData.WebAdaptor.Installer.PatchFilter.SecurityLatestOnly }elseif($ConfigurationData.ConfigData.PatchFilter){ [bool]$ConfigurationData.ConfigData.PatchFilter.SecurityLatestOnly }else{ $False }
+                        ExcludePatchCodes = if($ConfigurationData.ConfigData.WebAdaptor.Installer.PatchFilter){ $ConfigurationData.ConfigData.WebAdaptor.Installer.PatchFilter.Exclude }elseif($ConfigurationData.ConfigData.PatchFilter){ $ConfigurationData.ConfigData.PatchFilter.Exclude }else{ $null }
                         Ensure = "Present"
                         DependsOn = $WADependsOn
                     }
@@ -537,6 +553,8 @@
                         DownloadPatches = if($ConfigurationData.ConfigData.DownloadPatches){ $ConfigurationData.ConfigData.DownloadPatches }else{ $False }
                         PatchesDir = $ConfigurationData.ConfigData.WebAdaptor.Installer.PatchesDir
                         PatchInstallOrder = $ConfigurationData.ConfigData.WebAdaptor.Installer.PatchInstallOrder
+                        SecurityPatchLatestOnly = if($ConfigurationData.ConfigData.WebAdaptor.Installer.PatchFilter){ [bool]$ConfigurationData.ConfigData.WebAdaptor.Installer.PatchFilter.SecurityLatestOnly }elseif($ConfigurationData.ConfigData.PatchFilter){ [bool]$ConfigurationData.ConfigData.PatchFilter.SecurityLatestOnly }else{ $False }
+                        ExcludePatchCodes = if($ConfigurationData.ConfigData.WebAdaptor.Installer.PatchFilter){ $ConfigurationData.ConfigData.WebAdaptor.Installer.PatchFilter.Exclude }elseif($ConfigurationData.ConfigData.PatchFilter){ $ConfigurationData.ConfigData.PatchFilter.Exclude }else{ $null }
                         Ensure = "Present"
                         DependsOn = $WADependsOn
                     }
@@ -642,6 +660,8 @@
                     DownloadPatches = if($ConfigurationData.ConfigData.DownloadPatches){ $ConfigurationData.ConfigData.DownloadPatches }else{ $False }
                     PatchesDir = $ConfigurationData.ConfigData.Pro.Installer.PatchesDir
                     PatchInstallOrder = $ConfigurationData.ConfigData.Pro.Installer.PatchInstallOrder
+                    SecurityPatchLatestOnly = if($ConfigurationData.ConfigData.Pro.Installer.PatchFilter){ [bool]$ConfigurationData.ConfigData.Pro.Installer.PatchFilter.SecurityLatestOnly }elseif($ConfigurationData.ConfigData.PatchFilter){ [bool]$ConfigurationData.ConfigData.PatchFilter.SecurityLatestOnly }else{ $False }
+                    ExcludePatchCodes = if($ConfigurationData.ConfigData.Pro.Installer.PatchFilter){ $ConfigurationData.ConfigData.Pro.Installer.PatchFilter.Exclude }elseif($ConfigurationData.ConfigData.PatchFilter){ $ConfigurationData.ConfigData.PatchFilter.Exclude }else{ $null }
                     Ensure = "Present"
                     DependsOn = $ProDependsOn
                 }
