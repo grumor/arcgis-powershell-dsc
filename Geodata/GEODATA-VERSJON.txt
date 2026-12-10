@@ -1,5 +1,5 @@
 ArcGIS PowerShell DSC 5.2.0 + Geodata PatchFilter
-Pakket: 27.11.2026
+Oppdatert: 10.12.2026
 
 Grunnlag: Esri arcgis-powershell-dsc, tagg v5.2.0. Gren: geodata. Vedlikehold: se Geodata/VEDLIKEHOLD.md.
 
@@ -16,6 +16,9 @@ Endrede filer (Modules\ArcGIS\):
 Nye filer:
   ConfigurationSchemas\v5.2.0-geodata.json
   ArcGIS.zip (GitHub Release)              bygges av .github/workflows/geodata-release.yml paa hver vX.Y.Z-geodata.N-tagg
+  Geodata\OPPSKRIFT.md                    oppskrift for kollegaer: hente, installere, konfigurere
+  Geodata\README.md                       oversikt over Geodata-filene
+  .github\README.md                       startside paa GitHub (naar geodata er standardgren)
   Geodata\VEDLIKEHOLD.md                   hvordan forken holdes oppdatert mot Esri
   Geodata\Test-GeodataPatch.ps1            sjekker at PatchFilter er paa plass etter rebase
   Geodata\Resolve-ArcGISPatchFilter.ps1    forhandsvisning (-WhatIf)
