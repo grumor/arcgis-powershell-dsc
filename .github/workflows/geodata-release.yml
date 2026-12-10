@@ -1,0 +1,36 @@
+# Geodata: builds ArcGIS.zip (complete module, ArcGIS folder at root) and publishes it
+# as a GitHub Release when a tag like v5.2.0-geodata.1 is pushed.
+name: Geodata release
+
+on:
+  push:
+    tags:
+      - 'v*-geodata.*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check PatchFilter is in place
+        shell: pwsh
+        run: ./Geodata/Test-GeodataPatch.ps1
+
+      - name: Build ArcGIS.zip
+        run: |
+          cd Modules
+          zip -qr ../ArcGIS.zip ArcGIS
+          cd ..
+          sha256sum ArcGIS.zip > ArcGIS.zip.sha256
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" ArcGIS.zip ArcGIS.zip.sha256 \
+            --title "$GITHUB_REF_NAME" \
+            --notes-file Geodata/GEODATA-VERSJON.txt

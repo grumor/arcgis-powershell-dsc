@@ -1,0 +1,556 @@
+diff -ruN --strip-trailing-cr -x README-PatchSelection.md -x 'Resolve-*' -x ConfigurationSchemas orig/ArcGIS.psm1 new/ArcGIS.psm1
+--- orig/ArcGIS.psm1	2026-11-26 14:30:19.250163260 +0100
++++ new/ArcGIS.psm1	2026-11-26 15:40:48.050183522 +0100
+@@ -3228,6 +3228,8 @@
+         InstallerIsSelfExtracting = if($PortalConfig.ConfigData.Portal.Installer.ContainsKey("IsSelfExtracting")){ $PortalConfig.ConfigData.Portal.Installer.IsSelfExtracting }else{ $True }
+         PatchesDir = $PortalConfig.ConfigData.Portal.Installer.PatchesDir
+         PatchInstallOrder = $PortalConfig.ConfigData.Portal.Installer.PatchInstallOrder
++        SecurityPatchLatestOnly = if($PortalConfig.ConfigData.Portal.Installer.PatchFilter){ [bool]$PortalConfig.ConfigData.Portal.Installer.PatchFilter.SecurityLatestOnly }elseif($PortalConfig.ConfigData.PatchFilter){ [bool]$PortalConfig.ConfigData.PatchFilter.SecurityLatestOnly }else{ $False }
++        ExcludePatchCodes = if($PortalConfig.ConfigData.Portal.Installer.PatchFilter){ $PortalConfig.ConfigData.Portal.Installer.PatchFilter.Exclude }elseif($PortalConfig.ConfigData.PatchFilter){ $PortalConfig.ConfigData.PatchFilter.Exclude }else{ $null }
+         ServiceAccount = $PortalServiceAccountCredential
+         IsServiceAccountDomainAccount = $PortalServiceAccountIsDomainAccount
+         IsServiceAccountMSA = $PortalServiceAccountIsMSA
+@@ -3303,6 +3305,8 @@
+             InstallerIsSelfExtracting = if($PortalConfig.ConfigData.WebAdaptor.Installer.ContainsKey("IsSelfExtracting")){ $PortalConfig.ConfigData.WebAdaptor.Installer.IsSelfExtracting }else{ $True }
+             PatchesDir = $PortalConfig.ConfigData.WebAdaptor.Installer.PatchesDir
+             PatchInstallOrder = $PortalConfig.ConfigData.WebAdaptor.Installer.PatchInstallOrder
++            SecurityPatchLatestOnly = if($PortalConfig.ConfigData.WebAdaptor.Installer.PatchFilter){ [bool]$PortalConfig.ConfigData.WebAdaptor.Installer.PatchFilter.SecurityLatestOnly }elseif($PortalConfig.ConfigData.PatchFilter){ [bool]$PortalConfig.ConfigData.PatchFilter.SecurityLatestOnly }else{ $False }
++            ExcludePatchCodes = if($PortalConfig.ConfigData.WebAdaptor.Installer.PatchFilter){ $PortalConfig.ConfigData.WebAdaptor.Installer.PatchFilter.Exclude }elseif($PortalConfig.ConfigData.PatchFilter){ $PortalConfig.ConfigData.PatchFilter.Exclude }else{ $null }
+             ComponentHostName = $PrimaryNodeToAdd.NodeName
+             SiteAdministratorCredential = $PortalSiteAdministratorCredential
+             WebSiteId = if($PortalConfig.ConfigData.WebAdaptor.WebSiteId){ $PortalConfig.ConfigData.WebAdaptor.WebSiteId }else{ 1 }
+@@ -3472,6 +3476,8 @@
+                 InstallerIsSelfExtracting = if($cf.ConfigData.Server.Installer.ContainsKey("IsSelfExtracting")){ $cf.ConfigData.Server.Installer.IsSelfExtracting }else{ $True }
+                 PatchesDir = $cf.ConfigData.Server.Installer.PatchesDir
+                 PatchInstallOrder = $cf.ConfigData.Server.Installer.PatchInstallOrder
++                SecurityPatchLatestOnly = if($cf.ConfigData.Server.Installer.PatchFilter){ [bool]$cf.ConfigData.Server.Installer.PatchFilter.SecurityLatestOnly }elseif($cf.ConfigData.PatchFilter){ [bool]$cf.ConfigData.PatchFilter.SecurityLatestOnly }else{ $False }
++                ExcludePatchCodes = if($cf.ConfigData.Server.Installer.PatchFilter){ $cf.ConfigData.Server.Installer.PatchFilter.Exclude }elseif($cf.ConfigData.PatchFilter){ $cf.ConfigData.PatchFilter.Exclude }else{ $null }
+                 InstallDir = $cf.ConfigData.Server.Installer.InstallDir
+                 IsMultiMachineServerSite = $IsMultiMachineServerSite
+                 EnableMSILogging = $EnableMSILogging
+@@ -3509,6 +3515,8 @@
+                 
+                 $ServerUpgradeArgs.Add("GeoEventServerPatchesDir",$cf.ConfigData.GeoEventServer.Installer.PatchesDir)
+                 $ServerUpgradeArgs.Add("GeoEventServerPatchInstallOrder",$cf.ConfigData.GeoEventServer.Installer.PatchInstallOrder)
++                $ServerUpgradeArgs.Add("GeoEventServerSecurityPatchLatestOnly", $(if($cf.ConfigData.GeoEventServer.Installer.PatchFilter){ [bool]$cf.ConfigData.GeoEventServer.Installer.PatchFilter.SecurityLatestOnly }elseif($cf.ConfigData.PatchFilter){ [bool]$cf.ConfigData.PatchFilter.SecurityLatestOnly }else{ $False }))
++                $ServerUpgradeArgs.Add("GeoEventServerExcludePatchCodes", $(if($cf.ConfigData.GeoEventServer.Installer.PatchFilter){ $cf.ConfigData.GeoEventServer.Installer.PatchFilter.Exclude }elseif($cf.ConfigData.PatchFilter){ $cf.ConfigData.PatchFilter.Exclude }else{ $null }))
+                 if($cf.ConfigData.Version.StartsWith("11.") -and $cf.ConfigData.GeoEventServer.UserBackupConfigFiles){
+                     $ServerUpgradeArgs.Add("GeoEventUserBackupConfigFiles", $True)
+                 }
+@@ -3521,6 +3529,8 @@
+                 }
+                 $ServerUpgradeArgs.Add("WorkflowManagerServerPatchesDir",$cf.ConfigData.WorkflowManagerServer.Installer.PatchesDir)
+                 $ServerUpgradeArgs.Add("WorkflowManagerServerPatchInstallOrder",$cf.ConfigData.WorkflowManagerServer.Installer.PatchInstallOrder)
++                $ServerUpgradeArgs.Add("WorkflowManagerServerSecurityPatchLatestOnly", $(if($cf.ConfigData.WorkflowManagerServer.Installer.PatchFilter){ [bool]$cf.ConfigData.WorkflowManagerServer.Installer.PatchFilter.SecurityLatestOnly }elseif($cf.ConfigData.PatchFilter){ [bool]$cf.ConfigData.PatchFilter.SecurityLatestOnly }else{ $False }))
++                $ServerUpgradeArgs.Add("WorkflowManagerServerExcludePatchCodes", $(if($cf.ConfigData.WorkflowManagerServer.Installer.PatchFilter){ $cf.ConfigData.WorkflowManagerServer.Installer.PatchFilter.Exclude }elseif($cf.ConfigData.PatchFilter){ $cf.ConfigData.PatchFilter.Exclude }else{ $null }))
+             }
+             
+             $JobFlag = Invoke-DSCJob -ConfigurationName "ServerUpgrade" -ConfigurationFolderPath "Configurations-OnPrem\Upgrades" -Arguments $ServerUpgradeArgs -Credential $Credential -UseWinRMSSL $UseWinRMSSL -DebugMode $DebugMode
+@@ -3588,6 +3598,8 @@
+             InstallerIsSelfExtracting = if($cf.ConfigData.WebAdaptor.Installer.ContainsKey("IsSelfExtracting")){ $cf.ConfigData.WebAdaptor.Installer.IsSelfExtracting }else{ $True }
+             PatchesDir = $cf.ConfigData.WebAdaptor.Installer.PatchesDir
+             PatchInstallOrder = $cf.ConfigData.WebAdaptor.Installer.PatchInstallOrder
++            SecurityPatchLatestOnly = if($cf.ConfigData.WebAdaptor.Installer.PatchFilter){ [bool]$cf.ConfigData.WebAdaptor.Installer.PatchFilter.SecurityLatestOnly }elseif($cf.ConfigData.PatchFilter){ [bool]$cf.ConfigData.PatchFilter.SecurityLatestOnly }else{ $False }
++            ExcludePatchCodes = if($cf.ConfigData.WebAdaptor.Installer.PatchFilter){ $cf.ConfigData.WebAdaptor.Installer.PatchFilter.Exclude }elseif($cf.ConfigData.PatchFilter){ $cf.ConfigData.PatchFilter.Exclude }else{ $null }
+             ComponentHostName = $cfPrimaryServerMachine
+             SiteAdministratorCredential = $cfSiteAdministratorCredential
+             WebSiteId = if($cf.ConfigData.WebAdaptor.WebSiteId){ $cf.ConfigData.WebAdaptor.WebSiteId }else{ 1 }
+@@ -3784,6 +3796,8 @@
+                 InstallerIsSelfExtracting = if($DSConfig.ConfigData.DataStore.Installer.ContainsKey("IsSelfExtracting")){ $DSConfig.ConfigData.DataStore.Installer.IsSelfExtracting }else{ $True }
+                 PatchesDir = $DSConfig.ConfigData.DataStore.Installer.PatchesDir
+                 PatchInstallOrder = $DSConfig.ConfigData.DataStore.Installer.PatchInstallOrder
++                SecurityPatchLatestOnly = if($DSConfig.ConfigData.DataStore.Installer.PatchFilter){ [bool]$DSConfig.ConfigData.DataStore.Installer.PatchFilter.SecurityLatestOnly }elseif($DSConfig.ConfigData.PatchFilter){ [bool]$DSConfig.ConfigData.PatchFilter.SecurityLatestOnly }else{ $False }
++                ExcludePatchCodes = if($DSConfig.ConfigData.DataStore.Installer.PatchFilter){ $DSConfig.ConfigData.DataStore.Installer.PatchFilter.Exclude }elseif($DSConfig.ConfigData.PatchFilter){ $DSConfig.ConfigData.PatchFilter.Exclude }else{ $null }
+                 InstallDir = $DSConfig.ConfigData.DataStore.Installer.InstallDir
+                 EnableMSILogging = $EnableMSILoggingMode
+                 DownloadPatches = if($DSConfig.ConfigData.DownloadPatches){ $DSConfig.ConfigData.DownloadPatches }else{ $False }
+diff -ruN --strip-trailing-cr -x README-PatchSelection.md -x 'Resolve-*' -x ConfigurationSchemas orig/Configurations-OnPrem/ArcGISInstall.ps1 new/Configurations-OnPrem/ArcGISInstall.ps1
+--- orig/Configurations-OnPrem/ArcGISInstall.ps1	2026-11-26 14:30:19.200633082 +0100
++++ new/Configurations-OnPrem/ArcGISInstall.ps1	2026-11-26 15:40:48.040805648 +0100
+@@ -156,6 +156,8 @@
+                     DownloadPatches = if($ConfigurationData.ConfigData.DownloadPatches){ $ConfigurationData.ConfigData.DownloadPatches }else{ $False }
+                     PatchesDir = $ConfigurationData.ConfigData.Server.Installer.PatchesDir
+                     PatchInstallOrder = $ConfigurationData.ConfigData.Server.Installer.PatchInstallOrder
++                    SecurityPatchLatestOnly = if($ConfigurationData.ConfigData.Server.Installer.PatchFilter){ [bool]$ConfigurationData.ConfigData.Server.Installer.PatchFilter.SecurityLatestOnly }elseif($ConfigurationData.ConfigData.PatchFilter){ [bool]$ConfigurationData.ConfigData.PatchFilter.SecurityLatestOnly }else{ $False }
++                    ExcludePatchCodes = if($ConfigurationData.ConfigData.Server.Installer.PatchFilter){ $ConfigurationData.ConfigData.Server.Installer.PatchFilter.Exclude }elseif($ConfigurationData.ConfigData.PatchFilter){ $ConfigurationData.ConfigData.PatchFilter.Exclude }else{ $null }
+                     Ensure = "Present"
+                     DependsOn = $ServerDependsOn
+                 }
+@@ -207,6 +209,8 @@
+                         DownloadPatches = if($ConfigurationData.ConfigData.DownloadPatches){ $ConfigurationData.ConfigData.DownloadPatches }else{ $False }
+                         PatchesDir = $ConfigurationData.ConfigData.WorkflowManagerServer.Installer.PatchesDir
+                         PatchInstallOrder = $ConfigurationData.ConfigData.WorkflowManagerServer.Installer.PatchInstallOrder
++                        SecurityPatchLatestOnly = if($ConfigurationData.ConfigData.WorkflowManagerServer.Installer.PatchFilter){ [bool]$ConfigurationData.ConfigData.WorkflowManagerServer.Installer.PatchFilter.SecurityLatestOnly }elseif($ConfigurationData.ConfigData.PatchFilter){ [bool]$ConfigurationData.ConfigData.PatchFilter.SecurityLatestOnly }else{ $False }
++                        ExcludePatchCodes = if($ConfigurationData.ConfigData.WorkflowManagerServer.Installer.PatchFilter){ $ConfigurationData.ConfigData.WorkflowManagerServer.Installer.PatchFilter.Exclude }elseif($ConfigurationData.ConfigData.PatchFilter){ $ConfigurationData.ConfigData.PatchFilter.Exclude }else{ $null }
+                         Ensure = "Present"
+                         DependsOn = @('[ArcGIS_Install]WorkflowManagerServerInstall')
+                     }
+@@ -240,6 +244,8 @@
+                         DownloadPatches = if($ConfigurationData.ConfigData.DownloadPatches){ $ConfigurationData.ConfigData.DownloadPatches }else{ $False }
+                         PatchesDir = $ConfigurationData.ConfigData.GeoEventServer.Installer.PatchesDir
+                         PatchInstallOrder = $ConfigurationData.ConfigData.GeoEventServer.Installer.PatchInstallOrder
++                        SecurityPatchLatestOnly = if($ConfigurationData.ConfigData.GeoEventServer.Installer.PatchFilter){ [bool]$ConfigurationData.ConfigData.GeoEventServer.Installer.PatchFilter.SecurityLatestOnly }elseif($ConfigurationData.ConfigData.PatchFilter){ [bool]$ConfigurationData.ConfigData.PatchFilter.SecurityLatestOnly }else{ $False }
++                        ExcludePatchCodes = if($ConfigurationData.ConfigData.GeoEventServer.Installer.PatchFilter){ $ConfigurationData.ConfigData.GeoEventServer.Installer.PatchFilter.Exclude }elseif($ConfigurationData.ConfigData.PatchFilter){ $ConfigurationData.ConfigData.PatchFilter.Exclude }else{ $null }
+                         Ensure = "Present"
+                         DependsOn = @('[ArcGIS_Install]GeoEventServerInstall')
+                     }
+@@ -272,6 +278,8 @@
+                         DownloadPatches = if($ConfigurationData.ConfigData.DownloadPatches){ $ConfigurationData.ConfigData.DownloadPatches }else{ $False }
+                         PatchesDir = $ConfigurationData.ConfigData.RealityServer.Installer.PatchesDir
+                         PatchInstallOrder = $ConfigurationData.ConfigData.RealityServer.Installer.PatchInstallOrder
++                        SecurityPatchLatestOnly = if($ConfigurationData.ConfigData.RealityServer.Installer.PatchFilter){ [bool]$ConfigurationData.ConfigData.RealityServer.Installer.PatchFilter.SecurityLatestOnly }elseif($ConfigurationData.ConfigData.PatchFilter){ [bool]$ConfigurationData.ConfigData.PatchFilter.SecurityLatestOnly }else{ $False }
++                        ExcludePatchCodes = if($ConfigurationData.ConfigData.RealityServer.Installer.PatchFilter){ $ConfigurationData.ConfigData.RealityServer.Installer.PatchFilter.Exclude }elseif($ConfigurationData.ConfigData.PatchFilter){ $ConfigurationData.ConfigData.PatchFilter.Exclude }else{ $null }
+                         Ensure = "Present"
+                         DependsOn = @('[ArcGIS_Install]RealityServerInstall')
+                     }
+@@ -306,6 +314,8 @@
+                         DownloadPatches = if($ConfigurationData.ConfigData.DownloadPatches){ $ConfigurationData.ConfigData.DownloadPatches }else{ $False }
+                         PatchesDir = $ConfigurationData.ConfigData.GeoEnrichmentServer.Installer.PatchesDir
+                         PatchInstallOrder = $ConfigurationData.ConfigData.GeoEnrichmentServer.Installer.PatchInstallOrder
++                        SecurityPatchLatestOnly = if($ConfigurationData.ConfigData.GeoEnrichmentServer.Installer.PatchFilter){ [bool]$ConfigurationData.ConfigData.GeoEnrichmentServer.Installer.PatchFilter.SecurityLatestOnly }elseif($ConfigurationData.ConfigData.PatchFilter){ [bool]$ConfigurationData.ConfigData.PatchFilter.SecurityLatestOnly }else{ $False }
++                        ExcludePatchCodes = if($ConfigurationData.ConfigData.GeoEnrichmentServer.Installer.PatchFilter){ $ConfigurationData.ConfigData.GeoEnrichmentServer.Installer.PatchFilter.Exclude }elseif($ConfigurationData.ConfigData.PatchFilter){ $ConfigurationData.ConfigData.PatchFilter.Exclude }else{ $null }
+                         Ensure = "Present"
+                         DependsOn = @('[ArcGIS_Install]GeoEnrichmentServerInstall')
+                     }
+@@ -361,6 +371,8 @@
+                     DownloadPatches = if($ConfigurationData.ConfigData.DownloadPatches){ $ConfigurationData.ConfigData.DownloadPatches }else{ $False }
+                     PatchesDir = $ConfigurationData.ConfigData.Portal.Installer.PatchesDir
+                     PatchInstallOrder = $ConfigurationData.ConfigData.Portal.Installer.PatchInstallOrder
++                    SecurityPatchLatestOnly = if($ConfigurationData.ConfigData.Portal.Installer.PatchFilter){ [bool]$ConfigurationData.ConfigData.Portal.Installer.PatchFilter.SecurityLatestOnly }elseif($ConfigurationData.ConfigData.PatchFilter){ [bool]$ConfigurationData.ConfigData.PatchFilter.SecurityLatestOnly }else{ $False }
++                    ExcludePatchCodes = if($ConfigurationData.ConfigData.Portal.Installer.PatchFilter){ $ConfigurationData.ConfigData.Portal.Installer.PatchFilter.Exclude }elseif($ConfigurationData.ConfigData.PatchFilter){ $ConfigurationData.ConfigData.PatchFilter.Exclude }else{ $null }
+                     Ensure = "Present"
+                     DependsOn = $PortalDependsOn
+                 }
+@@ -405,6 +417,8 @@
+                     DownloadPatches = if($ConfigurationData.ConfigData.DownloadPatches){ $ConfigurationData.ConfigData.DownloadPatches }else{ $False }
+                     PatchesDir = $ConfigurationData.ConfigData.DataStore.Installer.PatchesDir
+                     PatchInstallOrder = $ConfigurationData.ConfigData.DataStore.Installer.PatchInstallOrder
++                    SecurityPatchLatestOnly = if($ConfigurationData.ConfigData.DataStore.Installer.PatchFilter){ [bool]$ConfigurationData.ConfigData.DataStore.Installer.PatchFilter.SecurityLatestOnly }elseif($ConfigurationData.ConfigData.PatchFilter){ [bool]$ConfigurationData.ConfigData.PatchFilter.SecurityLatestOnly }else{ $False }
++                    ExcludePatchCodes = if($ConfigurationData.ConfigData.DataStore.Installer.PatchFilter){ $ConfigurationData.ConfigData.DataStore.Installer.PatchFilter.Exclude }elseif($ConfigurationData.ConfigData.PatchFilter){ $ConfigurationData.ConfigData.PatchFilter.Exclude }else{ $null }
+                     Ensure = "Present"
+                     DependsOn = @("[ArcGIS_Install]DataStoreInstall")
+                 }
+@@ -480,6 +494,8 @@
+                         DownloadPatches = if($ConfigurationData.ConfigData.DownloadPatches){ $ConfigurationData.ConfigData.DownloadPatches }else{ $False }
+                         PatchesDir = $ConfigurationData.ConfigData.WebAdaptor.Installer.PatchesDir
+                         PatchInstallOrder = $ConfigurationData.ConfigData.WebAdaptor.Installer.PatchInstallOrder
++                        SecurityPatchLatestOnly = if($ConfigurationData.ConfigData.WebAdaptor.Installer.PatchFilter){ [bool]$ConfigurationData.ConfigData.WebAdaptor.Installer.PatchFilter.SecurityLatestOnly }elseif($ConfigurationData.ConfigData.PatchFilter){ [bool]$ConfigurationData.ConfigData.PatchFilter.SecurityLatestOnly }else{ $False }
++                        ExcludePatchCodes = if($ConfigurationData.ConfigData.WebAdaptor.Installer.PatchFilter){ $ConfigurationData.ConfigData.WebAdaptor.Installer.PatchFilter.Exclude }elseif($ConfigurationData.ConfigData.PatchFilter){ $ConfigurationData.ConfigData.PatchFilter.Exclude }else{ $null }
+                         Ensure = "Present"
+                         DependsOn = $WADependsOn
+                     }
+@@ -537,6 +553,8 @@
+                         DownloadPatches = if($ConfigurationData.ConfigData.DownloadPatches){ $ConfigurationData.ConfigData.DownloadPatches }else{ $False }
+                         PatchesDir = $ConfigurationData.ConfigData.WebAdaptor.Installer.PatchesDir
+                         PatchInstallOrder = $ConfigurationData.ConfigData.WebAdaptor.Installer.PatchInstallOrder
++                        SecurityPatchLatestOnly = if($ConfigurationData.ConfigData.WebAdaptor.Installer.PatchFilter){ [bool]$ConfigurationData.ConfigData.WebAdaptor.Installer.PatchFilter.SecurityLatestOnly }elseif($ConfigurationData.ConfigData.PatchFilter){ [bool]$ConfigurationData.ConfigData.PatchFilter.SecurityLatestOnly }else{ $False }
++                        ExcludePatchCodes = if($ConfigurationData.ConfigData.WebAdaptor.Installer.PatchFilter){ $ConfigurationData.ConfigData.WebAdaptor.Installer.PatchFilter.Exclude }elseif($ConfigurationData.ConfigData.PatchFilter){ $ConfigurationData.ConfigData.PatchFilter.Exclude }else{ $null }
+                         Ensure = "Present"
+                         DependsOn = $WADependsOn
+                     }
+@@ -642,6 +660,8 @@
+                     DownloadPatches = if($ConfigurationData.ConfigData.DownloadPatches){ $ConfigurationData.ConfigData.DownloadPatches }else{ $False }
+                     PatchesDir = $ConfigurationData.ConfigData.Pro.Installer.PatchesDir
+                     PatchInstallOrder = $ConfigurationData.ConfigData.Pro.Installer.PatchInstallOrder
++                    SecurityPatchLatestOnly = if($ConfigurationData.ConfigData.Pro.Installer.PatchFilter){ [bool]$ConfigurationData.ConfigData.Pro.Installer.PatchFilter.SecurityLatestOnly }elseif($ConfigurationData.ConfigData.PatchFilter){ [bool]$ConfigurationData.ConfigData.PatchFilter.SecurityLatestOnly }else{ $False }
++                    ExcludePatchCodes = if($ConfigurationData.ConfigData.Pro.Installer.PatchFilter){ $ConfigurationData.ConfigData.Pro.Installer.PatchFilter.Exclude }elseif($ConfigurationData.ConfigData.PatchFilter){ $ConfigurationData.ConfigData.PatchFilter.Exclude }else{ $null }
+                     Ensure = "Present"
+                     DependsOn = $ProDependsOn
+                 }
+diff -ruN --strip-trailing-cr -x README-PatchSelection.md -x 'Resolve-*' -x ConfigurationSchemas orig/Configurations-OnPrem/Upgrades/DataStoreUpgradeInstall.ps1 new/Configurations-OnPrem/Upgrades/DataStoreUpgradeInstall.ps1
+--- orig/Configurations-OnPrem/Upgrades/DataStoreUpgradeInstall.ps1	2026-11-26 14:30:19.231544556 +0100
++++ new/Configurations-OnPrem/Upgrades/DataStoreUpgradeInstall.ps1	2026-11-26 15:40:48.042731283 +0100
+@@ -26,6 +26,12 @@
+ 
+         [System.Array]
+         $PatchInstallOrder,
++
++        [System.Boolean]
++        $SecurityPatchLatestOnly = $False,
++
++        [System.Array]
++        $ExcludePatchCodes,
+         
+         [System.String]
+         $InstallDir,
+@@ -79,6 +85,8 @@
+                 DownloadPatches = $DownloadPatches
+                 PatchesDir = $PatchesDir
+                 PatchInstallOrder = $PatchInstallOrder
++                SecurityPatchLatestOnly = $SecurityPatchLatestOnly
++                ExcludePatchCodes = $ExcludePatchCodes
+                 Ensure = "Present"
+             }
+             $Depends += "[ArcGIS_InstallPatch]DatastoreInstallPatch"
+diff -ruN --strip-trailing-cr -x README-PatchSelection.md -x 'Resolve-*' -x ConfigurationSchemas orig/Configurations-OnPrem/Upgrades/PortalUpgrade.ps1 new/Configurations-OnPrem/Upgrades/PortalUpgrade.ps1
+--- orig/Configurations-OnPrem/Upgrades/PortalUpgrade.ps1	2026-11-26 14:30:19.223228787 +0100
++++ new/Configurations-OnPrem/Upgrades/PortalUpgrade.ps1	2026-11-26 15:40:48.042209548 +0100
+@@ -24,6 +24,12 @@
+         [System.Array]
+         $PatchInstallOrder,
+ 
++        [System.Boolean]
++        $SecurityPatchLatestOnly = $False,
++
++        [System.Array]
++        $ExcludePatchCodes,
++
+         [parameter(Mandatory = $false)]        
+         [System.String]
+         $WebStylesInstallerPath,
+@@ -145,6 +151,8 @@
+                 DownloadPatches = $DownloadPatches
+                 PatchesDir = $PatchesDir
+                 PatchInstallOrder = $PatchInstallOrder
++                SecurityPatchLatestOnly = $SecurityPatchLatestOnly
++                ExcludePatchCodes = $ExcludePatchCodes
+                 Ensure = "Present"
+             }
+             $Depends += "[ArcGIS_InstallPatch]PortalInstallPatch"
+diff -ruN --strip-trailing-cr -x README-PatchSelection.md -x 'Resolve-*' -x ConfigurationSchemas orig/Configurations-OnPrem/Upgrades/ServerUpgrade.ps1 new/Configurations-OnPrem/Upgrades/ServerUpgrade.ps1
+--- orig/Configurations-OnPrem/Upgrades/ServerUpgrade.ps1	2026-11-26 14:30:19.210888892 +0100
++++ new/Configurations-OnPrem/Upgrades/ServerUpgrade.ps1	2026-11-26 15:40:48.041904621 +0100
+@@ -30,6 +30,12 @@
+ 
+         [System.Array]
+         $PatchInstallOrder,
++
++        [System.Boolean]
++        $SecurityPatchLatestOnly = $False,
++
++        [System.Array]
++        $ExcludePatchCodes,
+         
+         [System.String]
+         $InstallDir,
+@@ -48,6 +54,12 @@
+         $GeoEventServerPatchInstallOrder,
+ 
+         [System.Boolean]
++        $GeoEventServerSecurityPatchLatestOnly = $False,
++
++        [System.Array]
++        $GeoEventServerExcludePatchCodes,
++
++        [System.Boolean]
+         $GeoEventUserBackupConfigFiles,
+ 
+         [System.String]
+@@ -63,6 +75,12 @@
+         [System.Array]
+         $WorkflowManagerServerPatchInstallOrder,
+ 
++        [System.Boolean]
++        $WorkflowManagerServerSecurityPatchLatestOnly = $False,
++
++        [System.Array]
++        $WorkflowManagerServerExcludePatchCodes,
++
+         [System.String]
+         $NotebookServerSamplesDataPath,
+ 
+@@ -223,6 +241,8 @@
+                 DownloadPatches = $DownloadPatches
+                 PatchesDir = $PatchesDir
+                 PatchInstallOrder = $PatchInstallOrder
++                SecurityPatchLatestOnly = $SecurityPatchLatestOnly
++                ExcludePatchCodes = $ExcludePatchCodes
+                 Ensure = "Present"
+                 DependsOn = $Depends
+             }
+@@ -350,6 +370,8 @@
+                     DownloadPatches = $DownloadPatches
+                     PatchesDir = $WorkflowManagerServerPatchesDir
+                     PatchInstallOrder = $WorkflowManagerServerPatchInstallOrder
++                    SecurityPatchLatestOnly = $WorkflowManagerServerSecurityPatchLatestOnly
++                    ExcludePatchCodes = $WorkflowManagerServerExcludePatchCodes
+                     Ensure = "Present"
+                     DependsOn = $Depends
+                 }
+@@ -424,6 +446,8 @@
+                     DownloadPatches = $DownloadPatches
+                     PatchesDir = $GeoEventServerPatchesDir
+                     PatchInstallOrder = $GeoEventServerPatchInstallOrder
++                    SecurityPatchLatestOnly = $GeoEventServerSecurityPatchLatestOnly
++                    ExcludePatchCodes = $GeoEventServerExcludePatchCodes
+                     Ensure = "Present"
+                     DependsOn = $Depends
+                 }
+diff -ruN --strip-trailing-cr -x README-PatchSelection.md -x 'Resolve-*' -x ConfigurationSchemas orig/Configurations-OnPrem/Upgrades/WebAdaptorUpgrade.ps1 new/Configurations-OnPrem/Upgrades/WebAdaptorUpgrade.ps1
+--- orig/Configurations-OnPrem/Upgrades/WebAdaptorUpgrade.ps1	2026-11-26 14:30:19.240654655 +0100
++++ new/Configurations-OnPrem/Upgrades/WebAdaptorUpgrade.ps1	2026-11-26 15:40:48.043234001 +0100
+@@ -43,6 +43,12 @@
+         [System.Array]
+         $PatchInstallOrder,
+ 
++        [System.Boolean]
++        $SecurityPatchLatestOnly = $False,
++
++        [System.Array]
++        $ExcludePatchCodes,
++
+         [System.String]
+         $ComponentHostName,
+ 
+@@ -162,6 +168,8 @@
+                     DownloadPatches = $DownloadPatches
+                     PatchesDir = $PatchesDir
+                     PatchInstallOrder = $PatchInstallOrder
++                    SecurityPatchLatestOnly = $SecurityPatchLatestOnly
++                    ExcludePatchCodes = $ExcludePatchCodes
+                     Ensure = "Present"
+                     DependsOn = $Depends
+                 }
+@@ -210,6 +218,8 @@
+                     DownloadPatches = $DownloadPatches
+                     PatchesDir = $PatchesDir
+                     PatchInstallOrder = $PatchInstallOrder
++                    SecurityPatchLatestOnly = $SecurityPatchLatestOnly
++                    ExcludePatchCodes = $ExcludePatchCodes
+                     Ensure = "Present"
+                     DependsOn = $Depends
+                 }
+diff -ruN --strip-trailing-cr -x README-PatchSelection.md -x 'Resolve-*' -x ConfigurationSchemas orig/DSCResources/ArcGIS_InstallPatch/ArcGIS_InstallPatch.psm1 new/DSCResources/ArcGIS_InstallPatch/ArcGIS_InstallPatch.psm1
+--- orig/DSCResources/ArcGIS_InstallPatch/ArcGIS_InstallPatch.psm1	2026-11-26 14:30:19.182308055 +0100
++++ new/DSCResources/ArcGIS_InstallPatch/ArcGIS_InstallPatch.psm1	2026-11-27 10:35:19.217615228 +0100
+@@ -20,6 +20,13 @@
+         Path to Installer for patches for the Component - Can be a Physical Location or Network Share Address.
+     .PARAMETER PatchInstallOrder
+         Array of Patch Installer file names to specify the Installation order of Patch and the patches to install
++    .PARAMETER SecurityPatchLatestOnly
++        (Geodata) When true, only the newest cumulative security patch (ArcGIS-<ver>-<prod>-SEC<yyyy>U<n>-Patch[<rev>].msp)
++        is tested/downloaded/installed. Older SEC patches are ignored. All other patches are handled as before.
++    .PARAMETER ExcludePatchCodes
++        (Geodata) Patch codes or file names to skip. Each entry is matched (-like, case-insensitive) against
++        the code segment AND the whole file name: "UN" skips ArcGIS-115-S-UN-Patch2.msp,
++        "ArcGIS-115-S-PRRH-Patch1.msp" skips exactly that file, "ArcGIS-115-S-PRRH-Patch[1-3].msp" skips 1-3.
+     .PARAMETER Version
+         Version of the Component being Installed.
+ #>
+@@ -46,6 +53,14 @@
+ 		[System.Array]
+ 		$PatchInstallOrder,
+ 
++        [parameter(Mandatory = $false)]
++		[System.Boolean]
++		$SecurityPatchLatestOnly = $False,
++
++        [parameter(Mandatory = $false)]
++		[System.Array]
++		$ExcludePatchCodes,
++
+ 		[parameter(Mandatory = $true)]
+ 		[System.String]
+         $Version,
+@@ -83,6 +98,14 @@
+ 		[System.Array]
+ 		$PatchInstallOrder,
+ 
++        [parameter(Mandatory = $false)]
++		[System.Boolean]
++		$SecurityPatchLatestOnly = $False,
++
++        [parameter(Mandatory = $false)]
++		[System.Array]
++		$ExcludePatchCodes,
++
+ 		[parameter(Mandatory = $true)]
+ 		[System.String]
+         $Version,
+@@ -103,6 +126,7 @@
+                 New-Item $PatchesDir -ItemType directory
+             }	
+             $PatchManifest = Get-PatchManifestFromESRIDownloads -ProductName $Name -Version $Version
++            $PatchManifest = Select-ArcGISPatchManifest -PatchManifest $PatchManifest -Version $Version -PatchInstallOrder $PatchInstallOrder -SecurityPatchLatestOnly $SecurityPatchLatestOnly -ExcludePatchCodes $ExcludePatchCodes -Verbose
+             if($PatchInstallOrder.Count -eq 0) {
+                 foreach($Patch in $PatchManifest.GetEnumerator()){
+                     Invoke-TestDownloadInstallPatch -Patch $Patch.Value -PatchesDir $PatchesDir -Verbose 
+@@ -117,6 +141,10 @@
+         }else{
+             if($PatchInstallOrder.Length -eq 0){
+                 $PatchInstallOrder = ( Get-ChildItem $PatchesDir | Sort-Object { $_.CreationTime } ).FullName
++                if($SecurityPatchLatestOnly -or $ExcludePatchCodes.Count -gt 0){
++                    $KeptPatchNames = Select-ArcGISPatchFileNames -FileNames @($PatchInstallOrder | ForEach-Object { Split-Path $_ -Leaf }) -Version $Version -SecurityPatchLatestOnly $SecurityPatchLatestOnly -ExcludePatchCodes $ExcludePatchCodes -Verbose
++                    $PatchInstallOrder = @($PatchInstallOrder | Where-Object { $KeptPatchNames -icontains (Split-Path $_ -Leaf) })
++                }
+             }
+ 
+             foreach($Patch in $PatchInstallOrder) {
+@@ -197,6 +225,14 @@
+ 		[System.Array]
+ 		$PatchInstallOrder,
+ 
++        [parameter(Mandatory = $false)]
++		[System.Boolean]
++		$SecurityPatchLatestOnly = $False,
++
++        [parameter(Mandatory = $false)]
++		[System.Array]
++		$ExcludePatchCodes,
++
+ 		[parameter(Mandatory = $true)]
+ 		[System.String]
+         $Version,
+@@ -238,6 +274,7 @@
+     if($result){
+         if($DownloadPatches){
+             $PatchManifest = Get-PatchManifestFromESRIDownloads -ProductName $Name -Version $Version
++            $PatchManifest = Select-ArcGISPatchManifest -PatchManifest $PatchManifest -Version $Version -PatchInstallOrder $PatchInstallOrder -SecurityPatchLatestOnly $SecurityPatchLatestOnly -ExcludePatchCodes $ExcludePatchCodes -Verbose
+             if($PatchInstallOrder.Count -eq 0) {
+                 foreach($Patch in $PatchManifest.GetEnumerator()){
+                     $QFEId = $Patch.Value.QFE_ID
+@@ -267,6 +304,10 @@
+         }else{
+             if($PatchInstallOrder.Length -eq 0){
+                 $PatchInstallOrder = ( Get-ChildItem $PatchesDir | Sort-Object { $_.CreationTime } ).FullName
++                if($SecurityPatchLatestOnly -or $ExcludePatchCodes.Count -gt 0){
++                    $KeptPatchNames = Select-ArcGISPatchFileNames -FileNames @($PatchInstallOrder | ForEach-Object { Split-Path $_ -Leaf }) -Version $Version -SecurityPatchLatestOnly $SecurityPatchLatestOnly -ExcludePatchCodes $ExcludePatchCodes -Verbose
++                    $PatchInstallOrder = @($PatchInstallOrder | Where-Object { $KeptPatchNames -icontains (Split-Path $_ -Leaf) })
++                }
+             }
+ 
+             foreach($Patch in $PatchInstallOrder) {
+@@ -372,6 +413,131 @@
+     return $ParsedPatchesObject
+ }
+ 
++<#
++    Geodata: filters a list of patch file names (order is kept).
++    Esri naming (patches.json, Nov 2026):  ArcGIS-<ver>-<prod>-<code>-Patch[<n>][<rev>].msp
++        ArcGIS-115-PFA-SEC2026U4-PatchB.msp   code SEC2026U4, revision B
++        ArcGIS-115-S-SEC2026U4-Patch.msp      code SEC2026U4
++        ArcGIS-115-S-UN-Patch2.msp            code UN
++    Rules
++      - Files of the form ArcGIS-<other version>-... are dropped (guards against the URL Contains("115") match).
++      - Code or file name in ExcludePatchCodes (case-insensitive, -like) -> dropped.
++      - SecurityPatchLatestOnly: SEC<yyyy>U<n>[rev] -> only the highest year/update/revision per product is kept.
++        The revision letter may follow U<n> (SEC2026U4B) or Patch (PatchB).
++      - Everything else, including files that do not follow the ArcGIS-<ver>- pattern (GeoEvent, WFM, ...), is kept.
++#>
++function Select-ArcGISPatchFileNames
++{
++    [CmdletBinding()]
++    [OutputType([System.String[]])]
++    param
++    (
++        [System.String[]]
++        $FileNames,
++
++        [parameter(Mandatory = $true)]
++        [System.String]
++        $Version,
++
++        [System.Boolean]
++        $SecurityPatchLatestOnly = $False,
++
++        [System.Array]
++        $ExcludePatchCodes
++    )
++
++    $MinifiedVersion = $Version.Replace(".","")
++    $FileRegex = "^ArcGIS-(?<ver>\d+)-(?<prod>[A-Za-z]+)-(?<code>[^-]+)-Patch\w*?(?<rev>[A-Za-z]?)\.msp$"
++    $SecRegex  = "^SEC(?<year>\d{4})U(?<upd>\d+)(?<rev>[A-Za-z]?)$"
++
++    # 1. Newest security patch per product
++    $LatestSec = @{}
++    if($SecurityPatchLatestOnly){
++        foreach($FileName in $FileNames){
++            if($FileName -imatch $FileRegex -and $Matches['ver'] -eq $MinifiedVersion){
++                $Product = $Matches['prod'].ToUpper()
++                $FileRev = $Matches['rev']
++                $Code    = $Matches['code']
++                if($Code -imatch $SecRegex){
++                    $Key = '{0:D4}{1:D3}{2}' -f [int]$Matches['year'], [int]$Matches['upd'], "$($Matches['rev'])$FileRev".ToUpper()
++                    if(-not $LatestSec.ContainsKey($Product) -or [string]::CompareOrdinal($Key, $LatestSec[$Product].Key) -gt 0){
++                        $LatestSec[$Product] = @{ Key = $Key; FileName = $FileName }
++                    }
++                }
++            }
++        }
++        foreach($Entry in $LatestSec.GetEnumerator()){
++            Write-Verbose "Latest security patch for $($Entry.Key) $($Version): $($Entry.Value.FileName)"
++        }
++    }
++
++    # 2. Filter, keep original order
++    $Kept = @()
++    foreach($FileName in $FileNames){
++        if($FileName -inotmatch $FileRegex){
++            $Kept += $FileName      # unknown naming - leave to module default behaviour
++            continue
++        }
++        $FileVersion = $Matches['ver']
++        $Product     = $Matches['prod'].ToUpper()
++        $Code        = $Matches['code']
++
++        if($FileVersion -ne $MinifiedVersion){
++            Write-Verbose "Skipping $FileName - not for version $Version"
++            continue
++        }
++        if(@($ExcludePatchCodes | Where-Object { $Code -ilike $_ -or $FileName -ilike $_ }).Count -gt 0){
++            Write-Verbose "Skipping $FileName - excluded (code '$Code' or file name in ExcludePatchCodes)"
++            continue
++        }
++        if($SecurityPatchLatestOnly -and $Code -imatch $SecRegex -and $LatestSec[$Product].FileName -ine $FileName){
++            Write-Verbose "Skipping $FileName - superseded by $($LatestSec[$Product].FileName)"
++            continue
++        }
++        $Kept += $FileName
++    }
++    return [System.String[]]$Kept
++}
++
++<#
++    Geodata: applies Select-ArcGISPatchFileNames to the ordered manifest from Get-PatchManifestFromESRIDownloads.
++    Not applied when PatchInstallOrder is set (explicit list always wins) or when no filter is configured.
++#>
++function Select-ArcGISPatchManifest
++{
++    [CmdletBinding()]
++    param
++    (
++        $PatchManifest,
++
++        [System.String]
++        $Version,
++
++        [System.Array]
++        $PatchInstallOrder,
++
++        [System.Boolean]
++        $SecurityPatchLatestOnly = $False,
++
++        [System.Array]
++        $ExcludePatchCodes
++    )
++
++    if($PatchInstallOrder.Count -gt 0 -or (-not $SecurityPatchLatestOnly -and $ExcludePatchCodes.Count -eq 0)){
++        return $PatchManifest
++    }
++
++    $KeptNames = Select-ArcGISPatchFileNames -FileNames @($PatchManifest.Values | ForEach-Object { $_.FileName }) -Version $Version -SecurityPatchLatestOnly $SecurityPatchLatestOnly -ExcludePatchCodes $ExcludePatchCodes
++
++    $Filtered = [ordered]@{}
++    foreach($Entry in $PatchManifest.GetEnumerator()){
++        if($KeptNames -icontains $Entry.Value.FileName){
++            $Filtered[$Entry.Key] = $Entry.Value
++        }
++    }
++    return $Filtered
++}
++
+ #TODO - Logic is flawed. doesn't cover all products, use product name, patch name and version. Needs optimizations
+ function Test-PatchInstalled 
+ { 
+diff -ruN --strip-trailing-cr -x README-PatchSelection.md -x 'Resolve-*' -x ConfigurationSchemas orig/DSCResources/ArcGIS_InstallPatch/ArcGIS_InstallPatch.schema.mof new/DSCResources/ArcGIS_InstallPatch/ArcGIS_InstallPatch.schema.mof
+--- orig/DSCResources/ArcGIS_InstallPatch/ArcGIS_InstallPatch.schema.mof	2026-11-26 14:30:19.191268220 +0100
++++ new/DSCResources/ArcGIS_InstallPatch/ArcGIS_InstallPatch.schema.mof	2026-11-27 10:35:19.217892468 +0100
+@@ -6,6 +6,8 @@
+ 	[Write, Description("Download patches from Esri patch downloads endpoint")] Boolean DownloadPatches;
+ 	[Write] String PatchesDir;
+ 	[Write] String PatchInstallOrder[];
++	[Write, Description("Geodata: only the newest SEC<yyyy>U<n> security patch")] Boolean SecurityPatchLatestOnly;
++	[Write, Description("Geodata: patch codes or file names to skip, e.g. UN or ArcGIS-115-S-PRRH-Patch1.msp")] String ExcludePatchCodes[];
+ 	[Key] String Version;
+ 	[Write] String ProductId;
+ 	[Write, ValueMap{"Present","Absent"}, Values{"Present","Absent"}] String Ensure;

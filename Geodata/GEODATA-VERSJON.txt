@@ -1,0 +1,33 @@
+ArcGIS PowerShell DSC 5.2.0 + Geodata PatchFilter
+Pakket: 27.11.2026
+
+Grunnlag: Esri arcgis-powershell-dsc, tagg v5.2.0. Gren: geodata. Vedlikehold: se Geodata/VEDLIKEHOLD.md.
+
+Endrede filer (Modules\ArcGIS\):
+  ArcGIS.psm1
+  Configurations-OnPrem\ArcGISInstall.ps1
+  Configurations-OnPrem\Upgrades\DataStoreUpgradeInstall.ps1
+  Configurations-OnPrem\Upgrades\PortalUpgrade.ps1
+  Configurations-OnPrem\Upgrades\ServerUpgrade.ps1
+  Configurations-OnPrem\Upgrades\WebAdaptorUpgrade.ps1
+  DSCResources\ArcGIS_InstallPatch\ArcGIS_InstallPatch.psm1   (Exclude matcher kode OG hele filnavn)
+  DSCResources\ArcGIS_InstallPatch\ArcGIS_InstallPatch.schema.mof
+
+Nye filer:
+  ConfigurationSchemas\v5.2.0-geodata.json
+  ArcGIS.zip (GitHub Release)              bygges av .github/workflows/geodata-release.yml paa hver vX.Y.Z-geodata.N-tagg
+  Geodata\VEDLIKEHOLD.md                   hvordan forken holdes oppdatert mot Esri
+  Geodata\Test-GeodataPatch.ps1            sjekker at PatchFilter er paa plass etter rebase
+  Geodata\Resolve-ArcGISPatchFilter.ps1    forhandsvisning (-WhatIf)
+  Geodata\README-PatchSelection.md
+  Geodata\PatchFilter-ArcGIS-DSC-5.2.0.docx
+  Geodata\patchselection.diff
+
+Kontroll paa node (skal gi treff):
+  Select-String "C:\Program Files\WindowsPowerShell\Modules\ArcGIS\5.2.0\DSCResources\ArcGIS_InstallPatch\ArcGIS_InstallPatch.psm1" -Pattern 'FileName -ilike'
+
+Anbefalt JSON:
+  "DownloadPatches": true,
+  "PatchFilter": { "SecurityLatestOnly": true,
+                   "Exclude": [ "UN", "PF*", "*PRRH-Patch[1-3].msp", "*-DS-R-Patch*", "*-WAI-*" ] },
+
